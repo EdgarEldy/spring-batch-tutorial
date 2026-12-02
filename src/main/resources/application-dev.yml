@@ -1,8 +1,8 @@
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/spring_batch_tutorial
-    username: spring_batch_tutorial
-    password: spring_batch_tutorial
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/spring_batch_db}
+    username: ${DB_USERNAME:spring_batch_db}
+    password: ${DB_PASSWORD:123456}
   jpa:
     show-sql: true
     hibernate:
