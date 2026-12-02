@@ -199,3 +199,63 @@ configuré. Méthodes : `onSkipInRead`, `onSkipInProcess`, `onSkipInWrite`.
 
 **Dans ce projet :** `TimesheetSkipListener.onSkipInProcess` persiste la ligne CSV ignorée
 dans `rejected_timesheet_entries` avec la ligne brute et la raison.
+
+---
+
+## StaxEventItemReader
+
+Un reader Spring Batch qui utilise l'API Java StAX (Streaming API for XML) pour parcourir
+un document XML en avant, émettant un fragment par appel à `read()`. L'élément racine du
+fragment est déclaré via `addFragmentRootElements(...)`. Chaque fragment correspondant est
+passé à un `Unmarshaller` (en général `Jaxb2Marshaller`) pour produire un objet Java.
+
+**Dans ce projet :** `timesheetXmlItemReader` lit les fragments `<timesheet>` depuis
+`timesheets-import-sample.xml`, chacun désérialisé en un `TimesheetXmlRow`.
+
+---
+
+## StaxEventItemWriter
+
+Un writer Spring Batch qui sérialise une liste d'objets Java en éléments XML et les écrit
+sous une balise racine configurable, produisant un document XML valide. Les objets sont
+sérialisés via un `Marshaller` configuré (en général `Jaxb2Marshaller`).
+
+**Dans ce projet :** `ExportPayrollSummaryXmlTasklet` pilote un `StaxEventItemWriter` pour
+écrire des items `PayrollSummaryXmlRow` sous une balise racine `<payrollSummary>`.
+
+---
+
+## Jaxb2Marshaller
+
+L'adaptateur Spring sur l'API JAXB. Implémente à la fois `Marshaller` (écriture Java vers
+XML) et `Unmarshaller` (lecture XML vers Java), ce qui permet à une seule instance de
+servir à la fois `StaxEventItemReader` et `StaxEventItemWriter`. Quand il est instancié
+par programmation (pas en tant que `@Bean`), `afterPropertiesSet()` doit être appelé
+explicitement pour construire le `JAXBContext`.
+
+**Dans ce projet :** utilisé dans `TimesheetXmlItemReaderConfig` pour désérialiser les
+fragments `<timesheet>` et dans `ExportPayrollSummaryXmlTasklet` pour sérialiser les objets
+`PayrollSummaryXmlRow`.
+
+---
+
+## @XmlRootElement
+
+Une annotation JAXB qui fait correspondre une classe Java à un nom d'élément XML. Appliquée
+à la déclaration de classe, elle indique à JAXB le nom d'élément à utiliser lors de la
+sérialisation et l'élément à faire correspondre lors de la désérialisation.
+
+**Dans ce projet :** `@XmlRootElement(name = "timesheet")` sur `TimesheetXmlRow` et
+`@XmlRootElement(name = "payrollEntry")` sur `PayrollSummaryXmlRow`.
+
+---
+
+## @XmlAccessorType
+
+Une annotation JAXB qui contrôle comment les champs et propriétés sont liés aux éléments
+XML. `XmlAccessType.FIELD` signifie que tous les champs non-statiques et non-transients
+sont liés automatiquement, sans avoir besoin de `@XmlElement` sur chacun (bien que
+`@XmlElement` puisse toujours être ajouté pour nommer explicitement un élément).
+
+**Dans ce projet :** les deux DTOs JAXB utilisent `@XmlAccessorType(XmlAccessType.FIELD)`
+pour que tous les champs soient liés sans annotations par champ.
