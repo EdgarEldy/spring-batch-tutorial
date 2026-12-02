@@ -1,4 +1,9 @@
 spring:
+  main:
+    # Allows @TestConfiguration beans to override production beans by name,
+    # used by PostgresTestcontainerConfiguration to replace
+    # payslipPartitionTaskExecutor with a SyncTaskExecutor.
+    allow-bean-definition-overriding: true
   jpa:
     hibernate:
       ddl-auto: validate
