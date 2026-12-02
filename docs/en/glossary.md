@@ -193,3 +193,63 @@ A listener that is called when an item is skipped due to a configured
 
 **In this project:** `TimesheetSkipListener.onSkipInProcess` persists the skipped CSV row
 into `rejected_timesheet_entries` with the raw line and the reason.
+
+---
+
+## StaxEventItemReader
+
+A Spring Batch reader that uses the Java StAX (Streaming API for XML) to scan an XML
+document forward, emitting one fragment per `read()` call. The fragment root element is
+registered with `addFragmentRootElements(...)`. Each matched fragment is handed to an
+`Unmarshaller` (typically `Jaxb2Marshaller`) to produce a Java object.
+
+**In this project:** `timesheetXmlItemReader` reads `<timesheet>` fragments from
+`timesheets-import-sample.xml`, each unmarshalled into a `TimesheetXmlRow`.
+
+---
+
+## StaxEventItemWriter
+
+A Spring Batch writer that marshals a list of Java objects into XML elements and writes
+them under a configurable root tag, producing a valid XML document. Items are marshalled
+using a configured `Marshaller` (typically `Jaxb2Marshaller`).
+
+**In this project:** `ExportPayrollSummaryXmlTasklet` drives a `StaxEventItemWriter` to
+write `PayrollSummaryXmlRow` items under a `<payrollSummary>` root tag.
+
+---
+
+## Jaxb2Marshaller
+
+Spring's adapter over the JAXB API. Implements both `Marshaller` (write Java to XML) and
+`Unmarshaller` (read XML to Java), so a single instance can serve both
+`StaxEventItemReader` and `StaxEventItemWriter`. When instantiated programmatically
+(not as a `@Bean`), `afterPropertiesSet()` must be called explicitly to build the
+`JAXBContext`.
+
+**In this project:** used in `TimesheetXmlItemReaderConfig` to unmarshal `<timesheet>`
+fragments and in `ExportPayrollSummaryXmlTasklet` to marshal `PayrollSummaryXmlRow`
+objects.
+
+---
+
+## @XmlRootElement
+
+A JAXB annotation that maps a Java class to an XML element name. Applied to the class
+declaration, it tells JAXB which element name to use when marshalling the class and which
+element to match when unmarshalling.
+
+**In this project:** `@XmlRootElement(name = "timesheet")` on `TimesheetXmlRow` and
+`@XmlRootElement(name = "payrollEntry")` on `PayrollSummaryXmlRow`.
+
+---
+
+## @XmlAccessorType
+
+A JAXB annotation that controls how fields and properties are bound to XML elements.
+`XmlAccessType.FIELD` means all non-static, non-transient fields are bound automatically,
+without needing `@XmlElement` on each one (though `@XmlElement` can still be added for
+explicit element naming).
+
+**In this project:** both JAXB DTOs use `@XmlAccessorType(XmlAccessType.FIELD)` so all
+fields are bound without per-field annotations.
