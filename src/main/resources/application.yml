@@ -11,6 +11,7 @@ server:
 payroll:
   import:
     csv-path: classpath:sample-data/timesheets-import-sample.csv
+    xml-path: classpath:sample-data/timesheets-import-sample.xml
     chunk-size: 100
     skip-limit: 50
   aggregation:
@@ -25,5 +26,7 @@ payroll:
       pool-size: 4
   export:
     output-dir: exports
+  xml-export:
+    output-dir: exports/xml
   scheduling:
     cron: "0 0 3 1 * *"
