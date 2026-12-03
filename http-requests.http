@@ -1,0 +1,63 @@
+@baseUrl = http://localhost:{{localhost}}/api/v1
+@payrollBase = {{baseUrl}}/payroll/runs
+@payrollXmlBase = {{baseUrl}}/payroll/xml/runs
+
+### Health check
+GET http://localhost:{{localhost}}/actuator/health
+Accept: application/json
+
+### Application metrics list
+GET http://localhost:{{localhost}}/actuator/metrics
+Accept: application/json
+
+### Application info
+GET http://localhost:{{localhost}}/actuator/info
+Accept: application/json
+
+### Create a payroll run (CSV) and launch monthlyPayrollJob
+# periodMonth: 1–12 ; periodYear: 2000+
+# La réponse contient l'id du PayrollRun à réutiliser dans les requêtes suivantes.
+POST {{payrollBase}}
+Content-Type: application/json
+
+{
+  "periodMonth": 11,
+  "periodYear": 2026
+}
+
+> {%
+  client.global.set("payrollRunId", response.body.data.id);
+%}
+
+### Get payroll run status (poll after create or resume)
+GET {{payrollBase}}/{{payrollRunId}}
+Accept: application/json
+
+### List payroll runs (paginated, most recent first)
+GET {{payrollBase}}?page=0&size=20&sort=startedAt,desc
+Accept: application/json
+
+### Resume a payroll run blocked on AWAITING_REVIEW (CSV)
+# À appeler après validation humaine des anomalies détectées.
+# Lance payrollFinalizeJob (calculatePayslips + exportPayrollSummary).
+POST {{payrollBase}}/{{payrollRunId}}/resume
+Content-Type: application/json
+
+### Create a payroll run (XML) and launch monthlyPayrollXmlJob
+# Même corps que la version CSV ; seul le pipeline batch change (StaxEventItemReader).
+POST {{payrollXmlBase}}
+Content-Type: application/json
+
+{
+  "periodMonth": 11,
+  "periodYear": 2026
+}
+
+> {%
+  client.global.set("payrollXmlRunId", response.body.data.id);
+%}
+
+### Resume a payroll run blocked on AWAITING_REVIEW (XML)
+# Lance payrollXmlFinalizeJob.
+POST {{payrollXmlBase}}/{{payrollXmlRunId}}/resume
+Content-Type: application/json
