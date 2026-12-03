@@ -1,0 +1,237 @@
+type: collection.insomnia.rest/5.0
+schema_version: "5.1"
+name: spring-batch-tutorial
+meta:
+  id: wrk_springbatchtutorial00000000000
+  created: 1800000000000
+  modified: 1800000000000
+  description: ""
+collection:
+  - name: Payroll Runs (CSV)
+    meta:
+      id: fld_payrollcsv000000000000000000
+      created: 1800000000000
+      modified: 1800000000000
+      sortKey: -1800000700000
+      description: "Endpoints CSV : créer un run, consulter, lister, reprendre après revue manuelle"
+    children:
+      - url: "{{ baseUrl }}/api/v1/payroll/runs"
+        name: Create run (CSV)
+        meta:
+          id: req_payrollcsv_create000000000000
+          created: 1800000000000
+          modified: 1800000000000
+          isPrivate: false
+          description: "Crée un PayrollRun pour la période donnée et lance monthlyPayrollJob. Retourne 201 avec le PayrollRun créé (status PENDING → RUNNING en asynchrone)."
+          sortKey: -1800000400000
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "periodMonth": 11,
+              "periodYear": 2026
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ baseUrl }}/api/v1/payroll/runs/1"
+        name: Get run by id
+        meta:
+          id: req_payrollcsv_getbyid00000000000
+          created: 1800000000000
+          modified: 1800000000000
+          isPrivate: false
+          description: "Récupère l'état courant (business status) d'un PayrollRun. À appeler pour poller la progression après un POST."
+          sortKey: -1800000300000
+        method: GET
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ baseUrl }}/api/v1/payroll/runs"
+        name: List runs
+        meta:
+          id: req_payrollcsv_list0000000000000
+          created: 1800000000000
+          modified: 1800000000000
+          isPrivate: false
+          description: "Liste paginée des PayrollRun triés par startedAt DESC. Utile pour consulter l'historique."
+          sortKey: -1800000200000
+        method: GET
+        parameters:
+          - name: page
+            value: "0"
+          - name: size
+            value: "20"
+          - name: sort
+            value: startedAt,desc
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ baseUrl }}/api/v1/payroll/runs/1/resume"
+        name: Resume run (after review)
+        meta:
+          id: req_payrollcsv_resume000000000000
+          created: 1800000000000
+          modified: 1800000000000
+          isPrivate: false
+          description: "Reprend un PayrollRun bloqué en AWAITING_REVIEW (anomalie détectée > seuil). Lance payrollFinalizeJob pour enchaîner les steps calculatePayslips et exportPayrollSummary."
+          sortKey: -1800000100000
+        method: POST
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+  - name: Payroll Runs (XML)
+    meta:
+      id: fld_payrollxml000000000000000000
+      created: 1800000000000
+      modified: 1800000000000
+      sortKey: -1800000600000
+      description: "Endpoints XML : même logique métier que CSV, pipeline Spring Batch alimenté par un fichier XML (StaxEventItemReader)"
+    children:
+      - url: "{{ baseUrl }}/api/v1/payroll/xml/runs"
+        name: Create run (XML)
+        meta:
+          id: req_payrollxml_create000000000000
+          created: 1800000000000
+          modified: 1800000000000
+          isPrivate: false
+          description: "Crée un PayrollRun et lance monthlyPayrollXmlJob. Même corps que l'équivalent CSV, même réponse ; seul le pipeline batch change (lecture XML via StaxEventItemReader)."
+          sortKey: -1800000200000
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "periodMonth": 11,
+              "periodYear": 2026
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ baseUrl }}/api/v1/payroll/xml/runs/1/resume"
+        name: Resume run (XML - after review)
+        meta:
+          id: req_payrollxml_resume000000000000
+          created: 1800000000000
+          modified: 1800000000000
+          isPrivate: false
+          description: "Reprend un PayrollRun XML bloqué en AWAITING_REVIEW. Lance payrollXmlFinalizeJob."
+          sortKey: -1800000100000
+        method: POST
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+  - name: Actuator
+    meta:
+      id: fld_actuator0000000000000000000
+      created: 1800000000000
+      modified: 1800000000000
+      sortKey: -1800000500000
+      description: "Spring Boot Actuator : health, info, metrics (exposés dans application-dev.yml)"
+    children:
+      - url: "{{ baseUrl }}/actuator/health"
+        name: Health
+        meta:
+          id: req_actuator_health0000000000000
+          created: 1800000000000
+          modified: 1800000000000
+          isPrivate: false
+          description: "État de santé de l'application (DB, Batch, disque)."
+          sortKey: -1800000300000
+        method: GET
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ baseUrl }}/actuator/info"
+        name: Info
+        meta:
+          id: req_actuator_info00000000000000
+          created: 1800000000000
+          modified: 1800000000000
+          isPrivate: false
+          description: "Informations de build exposées par Actuator."
+          sortKey: -1800000200000
+        method: GET
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ baseUrl }}/actuator/metrics"
+        name: Metrics
+        meta:
+          id: req_actuator_metrics000000000000
+          created: 1800000000000
+          modified: 1800000000000
+          isPrivate: false
+          description: "Liste des métriques disponibles (JVM, Batch step durations, etc.)."
+          sortKey: -1800000100000
+        method: GET
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+cookieJar:
+  name: Default Jar
+  meta:
+    id: jar_springbatchtutorial00000000000
+    created: 1800000000000
+    modified: 1800000000000
+environments:
+  name: Base Environment
+  meta:
+    id: env_springbatchtutorial00000000000
+    created: 1800000000000
+    modified: 1800000000000
+    isPrivate: false
+  data:
+    baseUrl: http://localhost:8080
